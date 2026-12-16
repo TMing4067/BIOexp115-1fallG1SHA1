@@ -1,0 +1,12 @@
+{
+  "port": null,
+  "baudrate": 115200,
+  "gap_seconds": 0.5,
+  "stale_seconds": 2.0,
+  "signal_timeout_seconds": 5.0,
+  "bad_signal_min": 200,
+  "rate_tolerance": 0.20,
+  "confidence_threshold": 0.55,
+  "raw_scale": 1.0,
+  "raw_offset": 0.0
+}

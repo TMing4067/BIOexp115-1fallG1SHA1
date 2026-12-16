@@ -1,0 +1,55 @@
+==================================================
+Summary of Classification Results (LOSO):
+ - MLP         : 0.811 +/- 0.154
+ - SVM         : 0.768 +/- 0.219
+ - RF          : 0.744 +/- 0.215
+ - SelfSelected: 0.770 +/- 0.202
+
+Best Performing Model: MLP with Accuracy 0.811
+  -> reached the 75% target
+
+Accuracy per held-out subject:
+Subject                    MLP           SVM            RF  SelfSelected
+S01                      0.919         0.946         0.824         0.878
+S02                      0.960         0.960         0.960         0.960
+S03                      0.647         0.247         0.313         0.333
+S04                      0.793         0.713         0.693         0.820
+S05                      0.787         0.873         0.847         0.840
+S06                      0.780         0.460         0.367         0.367
+S07                      0.369         0.826         1.000         1.000
+S08                      0.780         0.713         0.727         0.773
+S09                      0.813         0.767         0.773         0.800
+S10                      0.719         0.870         0.623         0.822
+S11                      0.940         0.987         0.847         0.793
+S12                      0.946         0.845         0.514         0.514
+S13                      0.813         0.767         0.680         0.707
+S14                      0.587         0.467         0.667         0.740
+S15                      0.980         0.973         0.966         0.966
+S16                      0.946         0.926         0.926         0.886
+S17                      0.607         0.267         0.280         0.340
+S18                      1.000         1.000         1.000         1.000
+S19                      0.827         0.860         0.840         0.860
+S20                      0.900         0.887         0.907         0.887
+S21                      0.920         0.780         0.880         0.880
+
+Detailed Class Report for Best Model [MLP]:
+[Relax Class]
+  - Accuracy (Recall): 0.787 (825/1048)
+  - Precision: 0.793 (825/1040)
+  - F1-score: 0.790
+
+[Focus Class]
+  - Accuracy (Recall): 0.727 (761/1047)
+  - Precision: 0.737 (761/1033)
+  - F1-score: 0.732
+
+[Stroop Class]
+  - Accuracy (Recall): 0.920 (960/1044)
+  - Precision: 0.901 (960/1066)
+  - F1-score: 0.910
+
+Overall Confusion Matrix [MLP] (rows = true, cols = predicted):
+               Relax     Focus    Stroop
+Relax            825       201        22
+Focus            202       761        84
+Stroop            13        71       960

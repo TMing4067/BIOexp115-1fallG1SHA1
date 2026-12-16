@@ -1,0 +1,5 @@
+把背景音樂放在這個資料夾，並依用途命名 (副檔名可為 mp3 / ogg / wav)：
+  menu    主選單
+  play    遊玩中
+  result  結算畫面 (可省略)
+例如 menu.mp3、play.mp3。放好後回到 Unity 等它匯入完成，再按 Play 即可。

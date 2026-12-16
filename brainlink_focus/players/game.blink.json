@@ -1,0 +1,16 @@
+{
+  "format": "blink-calibration-v1",
+  "created_utc": "2026-12-12T05:22:55.794840+00:00",
+  "expected_blinks": 5,
+  "natural_seconds": 60.0,
+  "deliberate_seconds": 15.0,
+  "ptp_factor": 2.0,
+  "fs": 512.0,
+  "natural_level": 294.8,
+  "deliberate_found": 5,
+  "deliberate_level": 1575.4,
+  "margin": 5.34,
+  "amp_threshold": 787.7,
+  "ptp_threshold": 1575.4,
+  "result": "ok"
+}

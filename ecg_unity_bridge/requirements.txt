@@ -1,0 +1,4 @@
+# 核心功能只用 Python 3.10+ 標準函式庫，不需要 pip 套件。
+# serial 模式（Arduino 經 COM 埠）需要：
+pyserial>=3.5
+# ad3 模式另需 Digilent WaveForms Runtime / SDK（非 pip 套件）。

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrainLink 即時 EEG</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#e6edf5;background:#0e1726}body{max-width:1080px;margin:40px auto;padding:0 22px}h1{font-size:28px}p,small{color:#9dafc6;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.card{background:#18253a;padding:24px;border:1px solid #2b3d56;border-radius:16px;margin-bottom:16px}.big{font-size:34px;font-weight:700;margin:14px 0;color:#78e0cd}.bar{height:9px;background:#293b56;border-radius:8px;margin:8px 0 16px}.fill{height:100%;background:#78e0cd;border-radius:8px}canvas{width:100%;height:180px}#status{color:#ffc782}label{display:flex;justify-content:space-between}#error{color:#ff9d9d;overflow-wrap:anywhere}.tag{font-size:13px;border:1px solid #506178;border-radius:20px;padding:4px 12px}
+</style>
+<h1>BrainLink <span style="font-weight:400">即時腦波與狀態</span> <span class="tag" id="mode">連線中</span></h1>
+<p>模型以最近 <span id="window">12</span> 秒 EEG 推估狀態，每 <span id="hop">2</span> 秒更新。模型分數不是經校準的正確率。</p>
+<div class="grid">
+<section class="card"><small>模型預測的狀態</small><div class="big" id="state">等待資料</div><div id="status">啟動中</div><small id="when"></small></section>
+<section class="card" id="level_card" hidden><small>專注程度 focus_level（0 = Relax，1 = Focus）</small><div class="big" id="level">—</div><div class="bar"><div class="fill" id="b_level" style="width:0%"></div></div></section>
+<section class="card"><small>裝置提供的專注指標</small><div class="big" id="attention">—</div><small>獨立於模型；重播不提供裝置指標。<br>signal：<span id="signal">—</span></small></section>
+<section class="card"><small>資料接收</small><div class="big" id="samples">0</div><small id="buffer"></small><br><small id="rate"></small></section>
+</div>
+<div class="grid"><section class="card"><small>各類模型分數</small><div id="bars"></div></section><section class="card"><small>最近約 2 秒原始 EEG（裝置原始值，顯示降採樣）</small><canvas id="wave" width="800" height="240"></canvas></section></div>
+<p id="error"></p><p>Relax＝放鬆任務；Focus＝專注任務；Stroop＝Stroop 任務（只有三類模型才有）。眼動與肌肉活動也可能影響模型輸出。</p>
+<script>
+const el=id=>document.getElementById(id);
+const names={Relax:'Relax · 放鬆',Focus:'Focus · 專注',Stroop:'Stroop 任務',Uncertain:'暫無明確判斷'};
+const statuses={warming_up:'收集中，等待完整視窗',ok:'已更新',uncertain:'模型分數未達顯示門檻',stale:'收訊中斷，預測已失效',poor_signal:'接觸訊號異常，暫停預測',waiting_for_signal_status:'等待有效的裝置訊號狀態',sampling_rate_mismatch:'接收速率不符，重新收集',flat_signal:'訊號無變化，重新收集',ended:'收訊／重播已結束',error:'發生錯誤，已停止',analysis_delayed:'分析延遲，暫停顯示',gap_rewarming:'資料中斷，重新收集',invalid_sample:'無效數值，重新收集',searching:'尋找 BrainLink 頭戴中'};
+let classes=[];
+function buildBars(list){if(list.join()===classes.join())return;classes=list;el('bars').innerHTML='';for(const k of classes){const row=document.createElement('div');row.innerHTML=`<label>${k}<span id="p_${k}">—</span></label><div class="bar"><div class="fill" id="b_${k}" style="width:0%"></div></div>`;el('bars').appendChild(row)}}
+function clearPrediction(){el('state').textContent='暫停顯示';el('when').textContent='';el('attention').textContent='—';el('level').textContent='—';el('b_level').style.width='0%';for(const k of classes){el('p_'+k).textContent='—';el('b_'+k).style.width='0%'}}
+function draw(values){const c=el('wave'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(values.length<2)return;const lo=Math.min(...values),hi=Math.max(...values),span=Math.max(hi-lo,1);ctx.strokeStyle='#78e0cd';ctx.lineWidth=2;ctx.beginPath();values.forEach((v,i)=>{const x=i/(values.length-1)*c.width,y=c.height-15-(v-lo)/span*(c.height-30);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+async function poll(){try{const res=await fetch('/api/state',{signal:AbortSignal.timeout(2000)});if(!res.ok)throw Error('HTTP '+res.status);const s=await res.json(),p=s.prediction;buildBars(s.classes);el('mode').textContent=s.mode==='live'?'LIVE · 即時收訊':'REPLAY · 資料重播';el('window').textContent=s.window_seconds;el('hop').textContent=s.hop_seconds;el('status').textContent=s.calibration_progress!=null?`校正中 ${Math.round(s.calibration_progress*100)}%`:(statuses[s.status]||s.status);el('samples').textContent=s.samples.toLocaleString();el('buffer').textContent=`視窗 ${s.buffer_samples} / ${s.required_samples} 筆`;el('signal').textContent=s.signal??'—';el('error').textContent=s.error||'';el('rate').textContent=p?`約 ${p.estimated_hz.toFixed(1)} Hz · 運算 ${p.inference_ms.toFixed(1)} ms`:'';
+if(p){el('state').textContent=names[p.state]||p.state;el('when').textContent='視窗結束：'+new Date(p.window_end_unix*1000).toLocaleTimeString();for(const [k,v] of Object.entries(p.probabilities)){el('p_'+k).textContent=(v*100).toFixed(1)+'%';el('b_'+k).style.width=(v*100)+'%'}if(p.focus_level!=null){el('level_card').hidden=false;el('level').textContent=p.focus_level.toFixed(2);el('b_level').style.width=(p.focus_level*100)+'%'}}else clearPrediction();el('attention').textContent=s.attention??'—';draw(s.waveform)
+}catch(e){clearPrediction();el('status').textContent='無法取得新資料，預測已隱藏';el('error').textContent=String(e)}finally{setTimeout(poll,500)}}poll();
+</script></html>
